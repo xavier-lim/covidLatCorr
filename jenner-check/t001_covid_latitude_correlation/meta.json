@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_covid_latitude_correlation",
+  "source_file": "covidLatCorr.sas",
+  "source_blob_sha": "867ad712e08f555139c09e18f4c49a2a9abd3037",
+  "source_commit": "f7c82c6a101c971bfc21d97ca6967cdf96f55a33",
+  "notes": "Full covidLatCorr.sas; the two PROC IMPORT steps are replaced by inline datalines samples (31 countries on 2 days from owid-covid-data.csv, latitudes from latitude_data.xlsx); everything else is the author's code unchanged."
+}

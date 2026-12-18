@@ -1,0 +1,146 @@
+                                                   The Jenner System               06:16 Friday, December 18, 2026     1
+
+                                                                         total_     total_
+                                                                         cases_    deaths_
+                                                    total_    total_      per_       per_
+                              Obs    location        cases    deaths    million    million
+
+                                1    Afghanistan     18054       300     463.78      7.706
+                                2    Albania          1197        33     415.94     11.467
+                                3    Algeria          9831       681     224.19     15.530
+                                4    Argentina       19255       588     426.04     13.010
+                                5    Australia        7240       102     283.92      4.000
+                                6    Belgium         58767      9548    5070.66    823.841
+                                7    Brazil         614941     34021    2893.03    160.054
+                                8    Canada          93715      7637    2483.03    202.347
+                                9    Chile          118292      1356    6188.05     70.935
+                               10    China           84171      4638      58.48      3.222
+
+                                                   The Jenner System               06:16 Friday, December 18, 2026     2
+
+                                             Obs    location       latitude
+
+                                               1    Afghanistan     33.9391
+                                               2    Albania         41.1533
+                                               3    Algeria         28.0339
+                                               4    Argentina      -38.4161
+                                               5    Australia      -25.2744
+                                               6    Belgium         50.5039
+                                               7    Brazil         -14.2350
+                                               8    Canada          56.1304
+                                               9    Chile          -35.6751
+                                              10    China           35.8617
+
+                                                   The Jenner System               06:16 Friday, December 18, 2026     3
+
+                                                                         Absolute
+                                       Obs    location       latitude    Latitude
+
+                                         1    Afghanistan     33.9391     33.9391
+                                         2    Albania         41.1533     41.1533
+                                         3    Algeria         28.0339     28.0339
+                                         4    Antarctica     -75.2510     75.2510
+                                         5    Argentina      -38.4161     38.4161
+                                         6    Aruba           12.5211     12.5211
+                                         7    Australia      -25.2744     25.2744
+                                         8    Belgium         50.5039     50.5039
+                                         9    Brazil         -14.2350     14.2350
+                                        10    Canada          56.1304     56.1304
+
+                                                   The Jenner System               06:16 Friday, December 18, 2026     4
+
+                                                                                     total_     total_
+                                                                                     cases_    deaths_
+                                                    Absolute    total_    total_      per_       per_
+                  Obs    location       latitude    Latitude     cases    deaths    million    million
+
+                    1    Afghanistan     33.9391     33.9391     18054       300     463.78      7.706
+                    2    Albania         41.1533     41.1533      1197        33     415.94     11.467
+                    3    Algeria         28.0339     28.0339      9831       681     224.19     15.530
+                    4    Antarctica     -75.2510     75.2510         .         .        .         .
+                    5    Argentina      -38.4161     38.4161     19255       588     426.04     13.010
+                    6    Aruba           12.5211     12.5211         .         .        .         .
+                    7    Australia      -25.2744     25.2744      7240       102     283.92      4.000
+                    8    Belgium         50.5039     50.5039     58767      9548    5070.66    823.841
+                    9    Brazil         -14.2350     14.2350    614941     34021    2893.03    160.054
+                   10    Canada          56.1304     56.1304     93715      7637    2483.03    202.347
+
+                                                   The Jenner System               06:16 Friday, December 18, 2026     5
+
+                                                                                     total_     total_
+                                                                                     cases_    deaths_
+                                                    Absolute    total_    total_      per_       per_
+                  Obs    location       latitude    Latitude     cases    deaths    million    million
+
+                    1    Afghanistan     33.9391     33.9391     18054       300     463.78      7.706
+                    2    Albania         41.1533     41.1533      1197        33     415.94     11.467
+                    3    Algeria         28.0339     28.0339      9831       681     224.19     15.530
+                    4    Argentina      -38.4161     38.4161     19255       588     426.04     13.010
+                    5    Australia      -25.2744     25.2744      7240       102     283.92      4.000
+                    6    Belgium         50.5039     50.5039     58767      9548    5070.66    823.841
+                    7    Brazil         -14.2350     14.2350    614941     34021    2893.03    160.054
+                    8    Canada          56.1304     56.1304     93715      7637    2483.03    202.347
+                    9    Chile          -35.6751     35.6751    118292      1356    6188.05     70.935
+                   10    China           35.8617     35.8617     84171      4638      58.48      3.222
+
+                                                   The Jenner System               06:16 Friday, December 18, 2026     6
+
+                                                   The CORR Procedure
+
+             4  With Variables:  total_cases total_deaths total_cases_per_million total_deaths_per_million
+             1       Variables:  AbsoluteLatitude
+
+
+                                                   Simple Statistics
+
+         Variable                         N          Mean       Std Dev         Sum     Minimum        Maximum
+
+         total_cases                     30  151453.40000  348777.32923     4543602   687.00000  1872660.00000
+         total_deaths                    30   10528.90000   21674.35406      315867    22.00000   108211.00000
+         total_cases_per_million         30    2664.89033    3930.20187       79947    43.51800    20242.79600
+         total_deaths_per_million        30     186.06633     293.26930        5582     1.45100     1237.55100
+         AbsoluteLatitude                30      30.82823      18.89484   924.84676     0.02356       60.47202
+
+
+                                        Pearson Correlation Coefficients, N = 30
+                                              Prob > |r| under H0: Rho=0
+
+                                                                 AbsoluteLatitude
+
+                                       total_cases                        0.06125
+                                                                           0.7478
+
+                                       total_deaths                       0.18381
+                                                                           0.3309
+
+                                       total_cases_per_million            0.20502
+                                                                           0.2771
+
+                                       total_deaths_per_million           0.44073
+                                                                           0.0148
+                           Correlation Between Absolute Latitude and Total Deaths Per Million                          7
+                                                                                   06:16 Friday, December 18, 2026
+
+                                                   The CORR Procedure
+
+                                2  Variables:  AbsoluteLatitude total_deaths_per_million
+
+
+                                                   Simple Statistics
+
+             Variable                         N        Mean     Std Dev         Sum     Minimum     Maximum
+
+             AbsoluteLatitude                29    30.37601    19.06335   880.90440     0.02356    60.47202
+             total_deaths_per_million        29   149.80824   219.61449        4344     1.45100   823.84100
+
+
+                                        Pearson Correlation Coefficients, N = 29
+                                              Prob > |r| under H0: Rho=0
+
+                                                    AbsoluteLatitude  total_deaths_per_million
+
+                          AbsoluteLatitude                   1.00000                   0.48249
+                                                                                        0.0080
+
+                          total_deaths_per_million           0.48249                   1.00000
+                                                              0.0080

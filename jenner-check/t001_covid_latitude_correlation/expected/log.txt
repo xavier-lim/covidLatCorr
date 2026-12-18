@@ -1,0 +1,545 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /*INTRODUCTION*/
+4
+5          /*To test the hypothesis that countries further from the equator (i.e. more likely to be cold) are
+6          more likely to contract COVID-19, I plan to perform a correlation analysis to analyze the relationship
+7          between a country’s latitude and their number of COVID-19 cases and deaths*/
+8
+9          /*After determining each country's current total number of COVID-19 cases and deaths (as of June 5), I
+10         will calculate each country's distance from the equator by taking the absolue value of their latitude.
+11         Next, I will merge the data frames to show a country's COVID-19 cases and deaths next to their absolute
+12         latitude. I will also create macro functions to remove outliers and set which countries will be labelled
+13         on graphs. Finally, I will carry out the correlation analysis.*/
+14
+15
+16         /*DATA CLEANING & FEATURE ENGINEERING*/
+17
+18         /*COVID-19 Statistics*/
+19         /* Import Excel File with Each Country's Population and Number of COVID-19 Deaths and Cases per Day*/
+20         /* sample of owid-covid-data.csv: two days for 31 countries (columns the script uses) */
+21         data covid;
+22         	infile datalines dsd truncover;
+23         	length location $ 30;
+24         	input location $ date :yymmdd10. total_cases total_deaths total_cases_per_million total_deaths_per_million;
+25         	format date yymmdd10.;
+26         	datalines;
+88         ;
+89         run;
+
+NOTE: The data set WORK.COVID has 61 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+90
+91
+92         /* Determine Each Country's Current Total Number of COVID-19 Cases & Deaths*/
+93         data current_totals;
+94         	set covid;
+95         	if date="05JUN2020"d;
+96         	keep location total_cases total_deaths total_cases_per_million total_deaths_per_million;
+97
+98         /* Sort by Country to Perform Correlation Analysis Later On*/
+99         proc sort data=current_totals out=country_totals;
+
+NOTE: There were 61 observations read from the data set WORK.COVID.
+NOTE: The data set WORK.CURRENT_TOTALS has 30 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+100          by location;
+101
+102        proc print data=country_totals(obs=10);
+NOTE: There were 30 observations read from the data set WORK.CURRENT_TOTALS.
+NOTE: The data set WORK.COUNTRY_TOTALS has 30 observations and 5 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+103
+104
+105
+106        /*Latitude by Country*/
+107        /* Import Excel File with Each Country's Latitude*/
+108        /* sample of latitude_data.xlsx, plus two places with no COVID rows */
+109        data latitude;
+
+NOTE: There were 10 observations read from the data set WORK.COUNTRY_TOTALS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+110        	infile datalines dsd truncover;
+111        	length location $ 30;
+112        	input location $ latitude;
+113        	datalines;
+147        ;
+148        run;
+
+NOTE: The data set WORK.LATITUDE has 33 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+149
+150        proc print data=latitude(obs=10);
+151
+152        /* Calculate Absolute Value of Each Country's Latitude To Get Their Distance From The Equator*/
+153        data absLatitude;
+
+NOTE: There were 10 observations read from the data set WORK.LATITUDE.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+154        	set latitude;
+155        	AbsoluteLatitude=abs(Latitude);
+156
+157        /* Sort by Country to Perform Correlation Analysis Later On*/
+158        proc sort data=absLatitude out=absoluteLatitude;
+
+NOTE: There were 33 observations read from the data set WORK.LATITUDE.
+NOTE: The data set WORK.ABSLATITUDE has 33 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+159          	by location;
+160
+161        proc print data=absoluteLatitude(obs=10);
+NOTE: There were 33 observations read from the data set WORK.ABSLATITUDE.
+NOTE: The data set WORK.ABSOLUTELATITUDE has 33 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+162
+163
+164
+165        /*COVID-19 Statistics and Absolute Latitude by Country*/
+166        /* Merge Each Country's Absolute Latitude and Total COVID-19 Cases and Deaths*/
+167        data covidAll;
+
+NOTE: There were 10 observations read from the data set WORK.ABSOLUTELATITUDE.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+168           MERGE absoluteLatitude country_totals;
+169           BY location;
+170
+171        proc print data=covidAll(obs=10);
+
+NOTE: There were 33 observations read from the data set WORK.ABSOLUTELATITUDE.
+NOTE: There were 30 observations read from the data set WORK.COUNTRY_TOTALS.
+NOTE: The data set WORK.COVIDALL has 33 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+172
+173        /* Remove Countries Without a Registered Latitude and/or Any COVID Cases*/
+174        data covidFinal;
+
+NOTE: There were 10 observations read from the data set WORK.COVIDALL.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+175        	set covidAll;
+176        	if latitude = ' ' or total_cases = ' ' then delete;
+177
+178        proc print data=covidFinal(obs=10);
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      176:16   176:37
+
+NOTE: There were 33 observations read from the data set WORK.COVIDALL.
+NOTE: The data set WORK.COVIDFINAL has 30 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+179
+180
+181
+182
+183
+184
+185        /*MACRO FUNCTIONS*/
+186
+187        /* Macro Function to Set Cutoff Value to be Labelled on Graph*/
+188        	/*The function below takes in a variable of interest, a cutoff
+189        	  value for the variable of interest, and the data set the variable
+190        	  belongs to. It returns an updated data set with only countries above
+191        	  the cutoff value for the specified variable.*/
+192        %macro label_cutoff(cutoff_variable=, cutoff_value=, dataSet=);
+193        data labels;
+194        	set &dataSet;
+195        	Label = location;
+196        	if &cutoff_variable < &cutoff_value then
+197        		Label = " ";
+198        put Label;
+199        %mend;
+200
+201
+202        /* Macro Function to Remove Outlier Countries from Data Set*/
+203        	/*The function below takes in the name of a country to be excluded
+204        	  from a data set and the name of the data set. It will return an
+205        	  updated data set without the selected country. */
+206        %macro remove_country(country_to_remove=, dataSet=);
+207        data covidWithout;
+208        	set &dataSet;
+209        	if location ~= &country_to_remove;
+210        put covidWithout;
+211        %mend;
+212
+213
+214
+215
+216
+217
+218        /*CORRELATION ANALYSIS*/
+219
+220        /*Correlation Between Absolute Latitude and Variables of Interest*/
+221        proc corr data=covidFinal;
+
+NOTE: There were 10 observations read from the data set WORK.COVIDFINAL.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+222        	var absoluteLatitude;
+223        	with total_cases total_deaths total_cases_per_million total_deaths_per_million;
+224
+225
+226        /*Scatterplot Showing Relationship Between Absolute Latitude and Total Cases*/
+227        %label_cutoff(cutoff_variable=total_cases, cutoff_value=50000, dataSet=covidFinal);
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+228        proc sgplot;
+ 
+ 
+ 
+ 
+ 
+Belgium
+Brazil
+Canada
+Chile
+China
+ 
+ 
+ 
+France
+Germany
+India
+ 
+Italy
+ 
+Mexico
+ 
+ 
+ 
+Peru
+ 
+ 
+ 
+ 
+United Kingdom
+United States
+
+NOTE: There were 30 observations read from the data set WORK.COVIDFINAL.
+NOTE: The data set WORK.LABELS has 30 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+229        title "Correlation Between Absolute Latitude and Total Cases";
+230        	scatter x=AbsoluteLatitude y=total_cases / datalabel=Label;
+231        	reg x=AbsoluteLatitude y=total_cases;
+232        	yaxis min=0 max=2000000;
+233
+234
+235        /*Scatterplot Showing Relationship Between Absolute Latitude and Total Deaths*/
+236        %label_cutoff(cutoff_variable=total_deaths, cutoff_value=5000, dataSet=covidFinal);
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.17 seconds
+      cpu time            0.16 seconds
+      
+
+237        proc sgplot;
+ 
+ 
+ 
+ 
+ 
+Belgium
+Brazil
+Canada
+ 
+ 
+ 
+ 
+ 
+France
+Germany
+India
+ 
+Italy
+ 
+Mexico
+ 
+ 
+ 
+Peru
+ 
+ 
+ 
+ 
+United Kingdom
+United States
+
+NOTE: There were 30 observations read from the data set WORK.COVIDFINAL.
+NOTE: The data set WORK.LABELS has 30 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+238        title "Correlation Between Absolute Latitude and Total Deaths";
+239        	scatter x=AbsoluteLatitude y=total_deaths / datalabel=Label;
+240        	reg x=AbsoluteLatitude y=total_deaths;
+241        	yaxis min=0 max=150000;
+242
+243
+244        /*Scatterplot Showing Relationship Between Absolute Latitude and Cases Per Million*/
+245        %label_cutoff(cutoff_variable=total_cases_per_million, cutoff_value=3000, dataSet=covidFinal);
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+246        proc sgplot;
+ 
+ 
+ 
+ 
+ 
+Belgium
+ 
+ 
+Chile
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Italy
+ 
+ 
+ 
+ 
+ 
+Peru
+San Marino
+Singapore
+ 
+Sweden
+United Kingdom
+United States
+
+NOTE: There were 30 observations read from the data set WORK.COVIDFINAL.
+NOTE: The data set WORK.LABELS has 30 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+247        title "Correlation Between Absolute Latitude and Total Cases Per Million";
+248        	scatter x=AbsoluteLatitude y=total_cases_per_million / datalabel=Label;
+249        	reg x=AbsoluteLatitude y=total_cases_per_million;
+250        	yaxis min=0 max=30000;
+251
+252
+253        /*Scatterplot Showing Relationship Between Absolute Latitude and Deaths Per Million*/
+254        %label_cutoff(cutoff_variable=total_deaths_per_million, cutoff_value=150, dataSet=covidFinal);
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.12 seconds
+      cpu time            0.12 seconds
+      
+
+255        proc sgplot;
+ 
+ 
+ 
+ 
+ 
+Belgium
+Brazil
+Canada
+ 
+ 
+ 
+Ecuador
+ 
+France
+ 
+ 
+ 
+Italy
+ 
+ 
+ 
+ 
+ 
+Peru
+San Marino
+ 
+ 
+Sweden
+United Kingdom
+United States
+
+NOTE: There were 30 observations read from the data set WORK.COVIDFINAL.
+NOTE: The data set WORK.LABELS has 30 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+256        title "Correlation Between Absolute Latitude and Total Deaths Per Million";
+257        	scatter x=AbsoluteLatitude y=total_deaths_per_million / datalabel=Label;
+258        	reg x=AbsoluteLatitude y=total_deaths_per_million;
+259        	yaxis min=0 max=1500;
+260
+261        /*Remove San Marino*/
+262        %remove_country(country_to_remove="San Marino", dataSet=covidFinal);
+NOTE: Listing image output written to ./ods_output/sgplot3.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.12 seconds
+      cpu time            0.12 seconds
+      
+
+263        proc corr;
+NOTE: Variable covidWithout is uninitialized.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+
+NOTE: There were 30 observations read from the data set WORK.COVIDFINAL.
+NOTE: The data set WORK.COVIDWITHOUT has 29 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+264        	VAR AbsoluteLatitude total_deaths_per_million;
+265
+266        %label_cutoff(cutoff_variable=total_deaths_per_million, cutoff_value=150, dataSet=covidWithout);
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+267        proc sgplot;
+ 
+ 
+ 
+ 
+ 
+Belgium
+Brazil
+Canada
+ 
+ 
+ 
+Ecuador
+ 
+France
+ 
+ 
+ 
+Italy
+ 
+ 
+ 
+ 
+ 
+Peru
+ 
+ 
+Sweden
+United Kingdom
+United States
+
+NOTE: There were 29 observations read from the data set WORK.COVIDWITHOUT.
+NOTE: The data set WORK.LABELS has 29 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+268        title "Correlation Between Absolute Latitude and Total Deaths Per Million (Excluding San Marino)";
+269        	scatter x=AbsoluteLatitude y=total_deaths_per_million / datalabel=Label;
+270        	reg x=AbsoluteLatitude y=total_deaths_per_million;
+271        	yaxis min=0 max=1500;
+272
+273
+NOTE: Listing image output written to ./ods_output/sgplot4.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
